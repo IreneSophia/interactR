@@ -1,4 +1,4 @@
-#' Compares pseudo and observed IPS for each Lag (WLCC) or each Frequency (WTC)
+#' Compares pseudo and observed IPS for each Lag (WLC) or each Frequency (WTC)
 #'
 #' Takes the dataframe created by [extractIPS()] and compares the pseudo and the 
 #' observed IPS values based on the mean. Comparison can be either made by 
@@ -11,7 +11,7 @@
 #' multiple comparison correction is applied based on Benjamini & Hochberg's (1995) FDR. 
 #'
 #' @param df Dataframe. Dataframe created by [extractIPS()] extracting pseudo and observed values. 
-#'   Must contain the columns `Dyad`, `Method`, `Feature` and either `Lag` and `WLCC`
+#'   Must contain the columns `Dyad`, `Method`, `Feature` and either `Lag` and `WLC`
 #'   or `Frequency` and `Rsq`. If permutation is to be performed, must also contain the 
 #'   column `iteration`.
 #' @param Bayesian Logical. Switch to perform Bayesian or frequentist testing. Default is `TRUE`.
@@ -42,13 +42,13 @@ compareIPS = function(df, Bayesian = T, perm = F, absolute = F,
   
   if (verbose) cat("---------------- Comparing pseudo and observed IPS  ----------------\n")
   
-  # extract whether WTC or WLCC
+  # extract whether WTC or WLC
   if ("Rsq" %in% colnames(df)) {
     type = "WTC"
-  } else if ("WLCC" %in% colnames(df)) {
-    type = "WLCC"
+  } else if ("WLC" %in% colnames(df)) {
+    type = "WLC"
   } else {
-    stop("df must contain either WLCC or Rsq")
+    stop("df must contain either WLC or Rsq")
   }
   
   # check rs.path
@@ -69,11 +69,11 @@ compareIPS = function(df, Bayesian = T, perm = F, absolute = F,
     }
   } else {
     
-    # check that df only contains one type of pseudo WLCC and must contain observed values
+    # check that df only contains one type of pseudo WLC and must contain observed values
     mth = df |> select(Method) |> distinct() |> pull(Method)
     if ((length(mth) != 2) | !("observed" %in% mth)) stop("Function performs comparison of observed with one pseudo method.")
     
-    # rename the main column depending on whether WTC or WLCC
+    # rename the main column depending on whether WTC or WLC
     if (type == "WTC") {
       df = df |>
         # if WTC, then filter out the frequencies outside of the limits
@@ -83,7 +83,7 @@ compareIPS = function(df, Bayesian = T, perm = F, absolute = F,
       colnm = "Frequency"
     } else {
       df = df |>
-        rename(value = WLCC) |>
+        rename(value = WLC) |>
         select(value, Lag, Dyad, Method, Feature, any_of('iteration'))
       colnm = "Lag"
     }
@@ -355,9 +355,9 @@ computeWTC = function(df, fps, featname,
   
 }
 
-#' Compute Windowed-Lagged Cross-Correlation (WLCC) of two Timecourses
+#' Compute Windowed-Lagged Correlation (WLC) of two Timecourses
 #'
-#' Computes windowed-lagged cross-correlations based on the standard `cor` function. 
+#' Computes windowed-lagged correlations based on the standard `cor` function. 
 #' In a Dyad named \[Identifier\]-\[Identifier\], left and right refer to the the Identifier
 #' before and after the hyphen, respectively. 
 #' 
@@ -371,16 +371,16 @@ computeWTC = function(df, fps, featname,
 #' @param df Dataframe. Containing the columns `Dyad`, `Frame`, `left` and `right`.
 #' @param winSample Numeric. Window size in samples.
 #' @param incSample Numeric. Window increment step in samples.
-#' @param lagSample Numeric. Evaluated cross-correlation lag in samples. Lag is applied
+#' @param lagSample Numeric. Evaluated correlation lag in samples. Lag is applied
 #'   in both directions, i.e., a lag of 10 samples results in +- 10 samples as lags.
 #'
-#' @return WLCC dataframe.
+#' @return WLC dataframe.
 #' 
 #' @import dplyr
 #' @author Irene Sophia Plank (\email{10planki@@gmail.com})
 #' @export
 #' 
-computeWLCC = function(df, winSample, incSample, lagSample) {
+computeWLC = function(df, winSample, incSample, lagSample) {
   
   # check the dataframe
   checkDF(df, c("Dyad", "Frame", "left", "right"))
@@ -397,19 +397,19 @@ computeWLCC = function(df, winSample, incSample, lagSample) {
   left  = df$left
   right = df$right
   
-  # create cross correlation dataframe
-  df.wlcc = tidyr::expand_grid(
+  # create correlation dataframe
+  df.wlc = tidyr::expand_grid(
     # get all starting indices, considering the increment given
     Start = seq(1+lagSample, length(left) - winSample - lagSample + 1, by = incSample), 
     # get all the defined lags
     Lag   = (-lagSample):(lagSample)) |>
     mutate(
       # map two values of this row to a function: Start and Lag
-      WLCC = purrr::map2_dbl(Start, Lag, ~ {
+      WLC = purrr::map2_dbl(Start, Lag, ~ {
         s = .x                  # start index
         e = .x + winSample - 1  # end index
         l = .y                  # lag
-        # compute the cross correlation or NA if no variance
+        # compute the correlation or NA if no variance
         if (sd(left[s:e], na.rm = T) == 0 || sd(right[(s+l):(e+l)], na.rm = T) == 0) {
           NA
         } else {
@@ -436,14 +436,14 @@ computeWLCC = function(df, winSample, incSample, lagSample) {
       Dyad = df$Dyad[1]
     ) |> select(-Start)
   
-  return(df.wlcc)
+  return(df.wlc)
   
 }
 
 #' Extract Observed or Pseudo Interpersonal Synchrony (IPS)
 #'
 #' This function computes IPS either using Wavelect Coherence (WTC, [computeWTC()]) or using
-#' Windowed-Lagged Cross-Correlation (WLCC, [computeWLCC()]). It allows for a `df.pseudo`
+#' Windowed-Lagged Correlation (WLC, [computeWLC()]). It allows for a `df.pseudo`
 #' to be provided to compute pseudo IPS based on dyad shuffling as well. Furthermore, 
 #' one can compute pseudo IPS based on segment shuffling by setting nSegment > 0. 
 #' 
@@ -456,7 +456,7 @@ computeWLCC = function(df, winSample, incSample, lagSample) {
 #'   `Frame` as well as the column described by `colname`.
 #' @param colname Character. Name of the column from which IPS is extracted. 
 #' @param type Character. Name of the method to compute IPS: either "WTC" for 
-#'   wavelet coherence or "WLCC" for windowed lagged cross correlation. 
+#'   wavelet coherence or "WLC" for windowed lagged correlation. 
 #' @param fps Numeric. Frame processing rate frequency profile (frames per second) of the dataset.
 #' @param featname Character. Name of the Feature. If `NA`, then the colname is used. Default is `NA`. 
 #' @param rs.path Character. Path to destination directory for saved files. 
@@ -464,9 +464,9 @@ computeWLCC = function(df, winSample, incSample, lagSample) {
 #' @param suffix Character. Suffix to be added to the files saved to disk. Default is `""`.
 #' @param cores Numeric. How many cores to use for parallelisation. 
 #'   Default is `NA`, translating to as many as possible.
-#' @param winSample Numeric. Window size in samples for WLCC. Default is `NA`.
-#' @param incSample Numeric. Window increment step in samples for WLCC. Default is `NA`.
-#' @param lagSample Numeric. Evaluated cross-correlation lag step in samples for WLCC. Default is `NA`.
+#' @param winSample Numeric. Window size in samples for WLC. Default is `NA`.
+#' @param incSample Numeric. Window increment step in samples for WLC. Default is `NA`.
+#' @param lagSample Numeric. Evaluated correlation lag step in samples for WLC. Default is `NA`.
 #' @param order Numeric. Order for the wavelet transformation. Default is `8` based on Issartel et al. (2006).
 #' @param nSegment Numeric. If larger than 0, then instead of extracting observed IPS, 
 #'   windows are shuffled to created pseudo IPS. Number of shuffling to be performed.
@@ -488,7 +488,7 @@ computeWLCC = function(df, winSample, incSample, lagSample) {
 
 extractIPS = function(df, colname, type, fps, featname = NA,
                       rs.path = c(), suffix = "", cores = NA,
-                      winSample = NA, incSample = NA, lagSample = NA, # settings for WLCC 
+                      winSample = NA, incSample = NA, lagSample = NA, # settings for WLC 
                       order = 8,                                      # settings for WTC
                       nSegment = 0, df.pseudo = data.frame(), seed = NA,
                       verbose = T, recompute = F, return = T) {
@@ -548,16 +548,16 @@ extractIPS = function(df, colname, type, fps, featname = NA,
     
     if (verbose) cat(format(Sys.time(), "%X"), ": Extracting", type, Method, "from", colname, "\n")
     
-    # check whether settings for WLCC are complete, if needed
-    if (type == "WLCC") {
+    # check whether settings for WLC are complete, if needed
+    if (type == "WLC") {
       if (any(is.na(c(incSample, lagSample, winSample)))) {
-        stop("To use WLCC, incSample, lagSample and winSample need to be determined.")
+        stop("To use WLC, incSample, lagSample and winSample need to be determined.")
       }
     } else if (type == "WTC") {
       # for segment shuffling in WTC, one second is used
       winSample = fps
     } else {
-          stop("type must be either WTC or WLCC.")
+          stop("type must be either WTC or WLC.")
     }
     
     # check whether all columns in dataframe
@@ -642,12 +642,12 @@ extractIPS = function(df, colname, type, fps, featname = NA,
             )
         } 
         # compute IPS
-        if (type == "WLCC") {
+        if (type == "WLC") {
           minFrame = min(df.sel$Frame)
-          computeWLCC(df.sel, winSample, incSample, lagSample) |>
+          computeWLC(df.sel, winSample, incSample, lagSample) |>
             mutate(Method = Method, Feature = featname, Time = df.dyad$left_Time[dyadRow],
                    seed = seed, iteration = df.dyad$k[dyadRow],
-                   # adjust the WLCC indices with the Frame
+                   # adjust the WLC indices with the Frame
                    startFrame = startFrame + minFrame - 1, endFrame = endFrame + minFrame - 1)
         } else if (type == "WTC") {
           if (pseudoSegment) {
@@ -675,8 +675,8 @@ extractIPS = function(df, colname, type, fps, featname = NA,
     # unpack the data into a dataframe
     df.out = purrr::list_rbind(ls.out)
     
-    # if WLCC, then divide by fps
-    if (type == "WLCC") {
+    # if WLC, then divide by fps
+    if (type == "WLC") {
       df.out = df.out |>
         mutate(
           Lag = Lag / fps

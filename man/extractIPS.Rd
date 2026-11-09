@@ -32,7 +32,7 @@ extractIPS(
 \item{colname}{Character. Name of the column from which IPS is extracted.}
 
 \item{type}{Character. Name of the method to compute IPS: either "WTC" for
-wavelet coherence or "WLCC" for windowed lagged cross correlation.}
+wavelet coherence or "WLC" for windowed lagged correlation.}
 
 \item{fps}{Numeric. Frame processing rate frequency profile (frames per second) of the dataset.}
 
@@ -46,11 +46,11 @@ If empty (is.null(rs.path) == TRUE), then nothing is saved. Default is \code{c()
 \item{cores}{Numeric. How many cores to use for parallelisation.
 Default is \code{NA}, translating to as many as possible.}
 
-\item{winSample}{Numeric. Window size in samples for WLCC. Default is \code{NA}.}
+\item{winSample}{Numeric. Window size in samples for WLC. Default is \code{NA}.}
 
-\item{incSample}{Numeric. Window increment step in samples for WLCC. Default is \code{NA}.}
+\item{incSample}{Numeric. Window increment step in samples for WLC. Default is \code{NA}.}
 
-\item{lagSample}{Numeric. Evaluated cross-correlation lag step in samples for WLCC. Default is \code{NA}.}
+\item{lagSample}{Numeric. Evaluated correlation lag step in samples for WLC. Default is \code{NA}.}
 
 \item{order}{Numeric. Order for the wavelet transformation. Default is \code{8} based on Issartel et al. (2006).}
 
@@ -75,7 +75,7 @@ If return is TRUE, then IPS dataframe. If rs.path is provided, then the datafram
 }
 \description{
 This function computes IPS either using Wavelect Coherence (WTC, \code{\link[=computeWTC]{computeWTC()}}) or using
-Windowed-Lagged Cross-Correlation (WLCC, \code{\link[=computeWLCC]{computeWLCC()}}). It allows for a \code{df.pseudo}
+Windowed-Lagged Correlation (WLC, \code{\link[=computeWLC]{computeWLC()}}). It allows for a \code{df.pseudo}
 to be provided to compute pseudo IPS based on dyad shuffling as well. Furthermore,
 one can compute pseudo IPS based on segment shuffling by setting nSegment > 0.
 }

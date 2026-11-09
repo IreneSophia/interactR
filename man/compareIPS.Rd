@@ -2,7 +2,7 @@
 % Please edit documentation in R/featIPS.R
 \name{compareIPS}
 \alias{compareIPS}
-\title{Compares pseudo and observed IPS for each Lag (WLCC) or each Frequency (WTC)}
+\title{Compares pseudo and observed IPS for each Lag (WLC) or each Frequency (WTC)}
 \usage{
 compareIPS(
   df,
@@ -21,7 +21,7 @@ compareIPS(
 }
 \arguments{
 \item{df}{Dataframe. Dataframe created by \code{\link[=extractIPS]{extractIPS()}} extracting pseudo and observed values.
-Must contain the columns \code{Dyad}, \code{Method}, \code{Feature} and either \code{Lag} and \code{WLCC}
+Must contain the columns \code{Dyad}, \code{Method}, \code{Feature} and either \code{Lag} and \code{WLC}
 or \code{Frequency} and \code{Rsq}. If permutation is to be performed, must also contain the
 column \code{iteration}.}
 
