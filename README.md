@@ -71,18 +71,18 @@ Outputs include:
 Measure the behavioural adaptation between two interaction partners using two different methods: 
 
 - **Wavelet Coherence (WTC)**, localised coherence in both time and frequency space. WTC decomposes the signals into distinct periodicities (e.g., distinguishing fast from slow nods) and evaluates how strongly the two time series co-vary at each specific frequency band across the interaction.
-- **Windowed Lagged Cross-Correlation (WLCC)**, localised linear correlation in the time domain only, evaluated over moving temporal windows. It treats the signal as a whole aggregate waveform without separating it into underlying frequency components, focusing instead on how the overall shape of the signal matches up when shifted in time.
+- **Windowed Lagged Correlation (WLC)**, localised linear correlation in the time domain only, evaluated over moving temporal windows. It treats the signal as a whole aggregate waveform without separating it into underlying frequency components, focusing instead on how the overall shape of the signal matches up when shifted in time.
 
 Outputs include:
 
-- Peak synchrony values for WLCC
-- Lead-lag relationships for WLCC
+- Peak synchrony values for WLC
+- Lead-lag relationships for WLC
 - Aggregated phase and coherence values in specified frequency bands for WTC
 - Binned phase values in specified frequency bands for WTC
 - Summary statistics across the interaction
 - Rose plots showing phase distribution for one dyad
 
-For instance, WLCC of smiling may indicate how much participants feel or communicate Joy with each other.  For head gestures, WLCC can inform the best lag with the highest adaptation values, while WTC can show difference in rhythmic adaptation of nodding. 
+For instance, WLC of smiling may indicate how much participants feel or communicate Joy with each other.  For head gestures, WLC can inform the best lag with the highest adaptation values, while WTC can show difference in rhythmic adaptation of nodding. 
 
 ### Pseudosynchrony Comparison
 
