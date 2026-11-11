@@ -1,11 +1,11 @@
-#' Aggregate Dataframe of WLCC Results
+#' Aggregate Dataframe of WLC Results
 #'
-#' Aggregates values extracted by [extractIPS()] with the method WLCC using the
+#' Aggregates values extracted by [extractIPS()] with the method WLC using the
 #' standard deviation, mean, median and mean of window peaks. Identifier values
 #' contain leading by this Identifier, while Dyad values contain the overall
-#' WLCC across all Lags. 
+#' WLC across all Lags. 
 #'
-#' @param df Dataframe. Dataframe created by [extractIPS()] with method WLCC.
+#' @param df Dataframe. Dataframe created by [extractIPS()] with method WLC.
 #' @param absolute Logical. Switch whether to convert all the values to their 
 #'   absolute before aggregation. Default is `FALSE`.
 #' @param rs.path Character. Path to destination directory for saved files. 
@@ -22,10 +22,10 @@
 #' @export
 #' 
 
-featWLCC = function(df, absolute = F, r2z = F, rs.path = c(), suffix = "", 
+featWLC = function(df, absolute = F, r2z = F, rs.path = c(), suffix = "", 
                    verbose = T, recompute = F, return = T) {
   
-  if (verbose) cat("-------------- Extracting IPS features based on WLCC  --------------\n")
+  if (verbose) cat("-------------- Extracting IPS features based on WLC  --------------\n")
   
   # check rs.path
   if (is.null(rs.path)) {
@@ -33,31 +33,31 @@ featWLCC = function(df, absolute = F, r2z = F, rs.path = c(), suffix = "",
     flnm = ''
   } else {
     # create filename 
-    flnm  = file.path(rs.path, sprintf("featWLCC%s.csv", suffix))
+    flnm  = file.path(rs.path, sprintf("featWLC%s.csv", suffix))
   }
   
   # if no recompute and the file exists, it is simply loaded
   if (!recompute & file.exists(flnm)) {
     if (return) {
-      if (verbose) cat(format(Sys.time(), "%X"), ": Loading WLCC feature dataframe\n")
+      if (verbose) cat(format(Sys.time(), "%X"), ": Loading WLC feature dataframe\n")
       df.out = readr::read_csv(flnm)
     }
   } else {
     
-    if (verbose) cat(format(Sys.time(), "%X"), ": Extracting WLCC features from dataframe\n")
+    if (verbose) cat(format(Sys.time(), "%X"), ": Extracting WLC features from dataframe\n")
     
     # potentially use Fisher's z-transformation
     if (r2z) {
       df = df |>
         mutate(
           # winsorise to avoid infinity
-          WLCC = pmin(pmax(WLCC, -0.9999), 0.9999),
+          WLC = pmin(pmax(WLC, -0.9999), 0.9999),
           # perform the transformation
-          WLCC = atanh(WLCC)
+          WLC = atanh(WLC)
         )
     }
-    # potentially remove sign from all WLCC values
-    if (absolute) df = df |> mutate(WLCC = abs(WLCC))
+    # potentially remove sign from all WLC values
+    if (absolute) df = df |> mutate(WLC = abs(WLC))
     
     # prepare the data frame with Identifier information
     df = df |> 
@@ -75,7 +75,7 @@ featWLCC = function(df, absolute = F, r2z = F, rs.path = c(), suffix = "",
       # first, aggregate using peak detection for each window
       group_by(Dyad, Time, Method, Identifier, Feature, Window) |>
       summarise(
-        indi = max(WLCC, na.rm = T),
+        indi = max(WLC, na.rm = T),
         .groups = "drop"
       ) |>
       group_by(Dyad, Time, Method, Feature, Window) |>
@@ -85,11 +85,11 @@ featWLCC = function(df, absolute = F, r2z = F, rs.path = c(), suffix = "",
       # then, aggregate for over all windows
       group_by(Dyad, Time, Method, Identifier, Feature) |>
       summarise(
-        DyadWLCC = mean(dyad, na.rm = T),
-        WLCC     = mean(indi, na.rm = T),
+        DyadWLC = mean(dyad, na.rm = T),
+        WLC     = mean(indi, na.rm = T),
         .groups = "drop"
       ) |>
-      tidyr::pivot_wider(values_from = ends_with("WLCC"), 
+      tidyr::pivot_wider(values_from = ends_with("WLC"), 
                          names_from = Feature, 
                          names_glue = "{.value}_{Feature}_PEAK")
   
@@ -98,28 +98,28 @@ featWLCC = function(df, absolute = F, r2z = F, rs.path = c(), suffix = "",
       # aggregate for each Dyad and Identifier over all windows
       group_by(Dyad, Time, Method, Identifier, Feature) |>
       summarise(
-        SD   = sd(WLCC, na.rm = T),
-        AVG  = mean(WLCC, na.rm = T),
-        MED  = median(WLCC, na.rm = T),
+        SD   = sd(WLC, na.rm = T),
+        AVG  = mean(WLC, na.rm = T),
+        MED  = median(WLC, na.rm = T),
         .groups = "drop"
       ) |>
       tidyr::pivot_wider(names_from = Feature, 
                          values_from = c(AVG, MED, SD),
-                         names_glue = "WLCC_{Feature}_{.value}")
+                         names_glue = "WLC_{Feature}_{.value}")
     
-    # get overall WLCC
+    # get overall WLC
     df.dyad = df |>
       # aggregate for each Dyad over all windows
       group_by(Dyad, Time, Method, Feature) |>
       summarise(
-        SD   = sd(WLCC, na.rm = T),
-        AVG  = mean(WLCC, na.rm = T),
-        MED  = median(WLCC, na.rm = T),
+        SD   = sd(WLC, na.rm = T),
+        AVG  = mean(WLC, na.rm = T),
+        MED  = median(WLC, na.rm = T),
         .groups = "drop"
       ) |>
       tidyr::pivot_wider(names_from = Feature, 
                          values_from = c(AVG, MED, SD),
-                         names_glue = "DyadWLCC_{Feature}_{.value}")
+                         names_glue = "DyadWLC_{Feature}_{.value}")
     
     df.out = merge(df.indi, df.dyad) |> 
       merge(df.peak) |>

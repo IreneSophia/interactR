@@ -714,7 +714,7 @@ extractIPS = function(df, colname, type, fps, featname = NA,
 #'
 #' @return Returns dataframe.
 #' 
-#' @seealso \code{\link{featIPS}} \code{\link{computeWTC}}
+#' @seealso \code{\link{featWTC}} \code{\link{computeWTC}}
 #' @author Irene Sophia Plank (\email{10planki@@gmail.com})
 #' @import dplyr
 #' @export

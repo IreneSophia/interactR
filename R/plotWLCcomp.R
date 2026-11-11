@@ -1,6 +1,6 @@
-#' Plot Comparison of Observed and Pseudo Windowed-Lagged Cross-Correlations
+#' Plot Comparison of Observed and Pseudo Windowed-Lagged Correlations
 #'
-#' Generates line plots comparing observed WLCC against various pseudo-WLCC control 
+#' Generates line plots comparing observed WLC against various pseudo-WLC control 
 #' distributions across different time lags, automatically highlighting statistically 
 #' credible lags by using darker colours. The resulting visualisation uses facet 
 #' wrapping to organise different tracking features.
@@ -20,8 +20,8 @@
 #' @import dplyr
 #' @export
 
-plotWLCCcomp = function(df, ncol = 2, term = "significant",
-                        col.plot = c("#08519c", "#4B9C79", "lightblue")) {
+plotWLCcomp = function(df, ncol = 2, term = "significant",
+                       col.plot = c("#08519c", "#4B9C79", "lightblue")) {
   
   checkDF(df, c("Method", "Feature", "Lag", "Evaluation", "AVG", "STD"))
   

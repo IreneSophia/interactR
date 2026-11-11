@@ -29,7 +29,7 @@ the right Identifier was leading (based on the Dyad ID). Values closer to 0 indi
 and values closer to +- pi indicate anti-phase.
 }
 \seealso{
-\code{\link{featIPS}} \code{\link{computeWTC}}
+\code{\link{featWTC}} \code{\link{computeWTC}}
 }
 \author{
 Irene Sophia Plank (\email{10planki@gmail.com})
