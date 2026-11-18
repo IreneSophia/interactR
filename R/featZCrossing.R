@@ -71,7 +71,7 @@ extractZCrossing = function(df, colnames, fps, minDegree, rs.path = c(), suffix 
   if (!recompute & file.exists(flnm)) {
     if (return) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Loading Zero Crossing features\n")
-      df = arrow::read_feather(flnm)
+      df = arrow::read_ipc_file(flnm)
     }
   } else {
     
@@ -144,7 +144,7 @@ extractZCrossing = function(df, colnames, fps, minDegree, rs.path = c(), suffix 
     # save the data frame
     if (!is.null(rs.path)) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving the data\n")
-      arrow::write_feather(df, flnm, compression = "zstd")
+      arrow::write_ipc_file(df, flnm, compression = "zstd")
     }
     
   }

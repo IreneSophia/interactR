@@ -176,7 +176,7 @@ The aggregated dataframe captures the average emotional facial expressions and t
 
 ```{r}
 
-df.face = arrow::read_feather(file.path(rs.path, "dataEFE.arrow")) |>
+df.face = arrow::read_ipc_file(file.path(rs.path, "dataEFE.arrow")) |>
   mutate(
     Timecourse = difftime(Timestamp, startExp, units = "min")
   )
@@ -484,7 +484,7 @@ The function also saved a file to the results folder that contains all turns tha
 
 ```{r}
 
-df.turns = arrow::read_feather(file.path(rs.path, "dataTurn.arrow")) |>
+df.turns = arrow::read_ipc_file(file.path(rs.path, "dataTurn.arrow")) |>
   filter(!is.na(TTG) & abs(TTG) < 6)
   
 df.turns |> tidyr::drop_na() |>
@@ -625,7 +625,7 @@ In addition to this feature file, the function also saves the periods of fixatio
 
 ```{r}
 
-df.period = arrow::read_feather(file.path(rs.path, "dataDwell.arrow"))
+df.period = arrow::read_ipc_file(file.path(rs.path, "dataDwell.arrow"))
 
 kable(head(df.period))
 

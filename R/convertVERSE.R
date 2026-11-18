@@ -46,7 +46,7 @@ extractDataVERSE = function(df.info, timezone = "UTC",
   if (!recompute & file.exists(flnm)) {
     # give some info
     if (verbose) cat(format(Sys.time(), "%X"), ": Loading VERSE experiments\n")
-    df = arrow::read_feather(flnm)
+    df = arrow::read_ipc_file(flnm)
     # check if the file content corresponds to the df.info file
     if (length(c(setdiff(unique(df$Time), df.info$Time), setdiff(df.info$Time, unique(df$Time))) > 0)) {
       stop("Input df.info file differs from loaded file. Please set recompute = T to recompute the file.")
@@ -237,7 +237,7 @@ extractDataVERSE = function(df.info, timezone = "UTC",
     # save the data frame
     if (save) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving the data\n")
-      arrow::write_feather(df |> ungroup(), flnm, compression = "zstd")
+      arrow::write_ipc_file(df |> ungroup(), flnm, compression = "zstd")
       }
   }
   

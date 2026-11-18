@@ -238,7 +238,7 @@ detectTurns = function(df.speak, rs.path = c(), suffix = '',
   if (!recompute & file.exists(flnm)) {
     if (return) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Loading turns\n")
-      df.turns = arrow::read_feather(flnm)
+      df.turns = arrow::read_ipc_file(flnm)
     }
   } else {
     
@@ -295,7 +295,7 @@ detectTurns = function(df.speak, rs.path = c(), suffix = '',
     # save the features
     if (!is.null(rs.path)) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving the data\n")
-      arrow::write_feather(df.turns, flnm, compression = "zstd")
+      arrow::write_ipc_file(df.turns, flnm, compression = "zstd")
     }
     
   }
@@ -351,7 +351,7 @@ convertGrid = function(ls.files, rs.path = c(), suffix = '', prefix = '', extrac
   if (!recompute & file.exists(flnm)) {
     if (return) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Loading sounding instances\n")
-      df.speak = arrow::read_feather(flnm)
+      df.speak = arrow::read_ipc_file(flnm)
     }
   } else {
     
@@ -411,7 +411,7 @@ convertGrid = function(ls.files, rs.path = c(), suffix = '', prefix = '', extrac
     # potentially save to disk
     if (!is.null(rs.path)) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving the data\n")
-      arrow::write_feather(df.speak, flnm, compression = "zstd")
+      arrow::write_ipc_file(df.speak, flnm, compression = "zstd")
     }
   }
   if (verbose) cat(format(Sys.time(), "%X"), ": Done\n")
@@ -465,7 +465,7 @@ addCommunication = function(df, df.speak, rs.path = c(), suffix = '',
   # if no recompute and the file exists, it is simply loaded
   if (!recompute & file.exists(flnm)) {
     if (verbose) cat(format(Sys.time(), "%X"), ": Loading uhm-adjusted data\n")
-    df = arrow::read_feather(flnm)
+    df = arrow::read_ipc_file(flnm)
   } else {
     # give some info
     if (verbose) cat(format(Sys.time(), "%X"), ": Adding uhm-adjusted speaking and listening\n")
@@ -522,7 +522,7 @@ addCommunication = function(df, df.speak, rs.path = c(), suffix = '',
     # save to disk
     if (!is.null(rs.path)) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving the data\n")
-      arrow::write_feather(df, flnm, compression = "zstd")
+      arrow::write_ipc_file(df, flnm, compression = "zstd")
     }
     
   }

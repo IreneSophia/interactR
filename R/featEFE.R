@@ -65,7 +65,7 @@ featEFE = function(df, catEFE = "Aldenhoven2026", rescaleVERSE = T,
     if (!recompute & file.exists(flfft)) {
       # no recompute and the file exists, it is simply loaded
       if (verbose) cat(format(Sys.time(), "%X"), ": Loading preprocessed facial expressions\n")
-      df.face = arrow::read_feather(flfft)
+      df.face = arrow::read_ipc_file(flfft)
     } else {
       if (verbose) cat(format(Sys.time(), "%X"), ": Preprocessing facial expressions\n")
       
@@ -150,7 +150,7 @@ featEFE = function(df, catEFE = "Aldenhoven2026", rescaleVERSE = T,
       # save the preprocessed facial data
       if (!is.null(rs.path)) {
         if (verbose) cat(format(Sys.time(), "%X"), ": Saving the preprocessed data\n")
-        arrow::write_feather(df.face, flfft, compression = "zstd")
+        arrow::write_ipc_file(df.face, flfft, compression = "zstd")
       }
     }
     

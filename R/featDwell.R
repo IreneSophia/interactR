@@ -136,7 +136,7 @@ featDwell = function(df, ls.AOI, fps, initiationTarget = "Other Head", blocks = 
         filter(AOI_smooth != "noAOI") |> 
         mutate(Duration = (maxFrame - minFrame)/fps)
       
-      if (fldat != '') arrow::write_feather(df.blocks, fldat, compression = "zstd")
+      if (fldat != '') arrow::write_ipc_file(df.blocks, fldat, compression = "zstd")
       
       # aggregate the block durations
       df.blocks = df.blocks |>

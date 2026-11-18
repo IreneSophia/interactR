@@ -59,7 +59,7 @@ featHeadGestures = function(df, colNodding, colShaking, fps, minDegree,
   if (!recompute & file.exists(flnm)) {
     if (return) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Loading Head Gesture features\n")
-      df = arrow::read_feather(flnm)
+      df = arrow::read_ipc_file(flnm)
     }
   } else {
     
@@ -101,7 +101,7 @@ featHeadGestures = function(df, colNodding, colShaking, fps, minDegree,
     # save the data for plotting
     if (!is.null(rs.path)) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving the data\n")
-      arrow::write_feather(df, flnm, compression = "zstd")
+      arrow::write_ipc_file(df, flnm, compression = "zstd")
     }
     
   }
@@ -214,7 +214,7 @@ preproHead = function(df, rotnames, tranames, rs.path = c(), suffix = '',
   # give some info
   if (file.exists(flnm) & !recompute) {
     if (verbose) cat(format(Sys.time(), "%X"), ": Loading preprocessed head movement data\n")
-    df = arrow::read_feather(flnm)
+    df = arrow::read_ipc_file(flnm)
   } else {
     if (verbose) cat(format(Sys.time(), "%X"), ": Preprocessing head movement data\n")
     
@@ -254,7 +254,7 @@ preproHead = function(df, rotnames, tranames, rs.path = c(), suffix = '',
     
     if (!is.null(rs.path)) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving data\n")
-      arrow::write_feather(df, flnm, compression = "zstd")
+      arrow::write_ipc_file(df, flnm, compression = "zstd")
       }
     
   }

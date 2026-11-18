@@ -533,7 +533,7 @@ extractIPS = function(df, colname, type, fps, featname = NA,
   if (!recompute & file.exists(flnm)) {
     if (return) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Loading ",type ," features\n")
-      df.out = arrow::read_feather(flnm)
+      df.out = arrow::read_ipc_file(flnm)
     }
   } else {
   
@@ -686,7 +686,7 @@ extractIPS = function(df, colname, type, fps, featname = NA,
     # save the data
     if (!is.null(rs.path)) {
       if (verbose) cat(format(Sys.time(), "%X"), ": Saving the data\n")
-      arrow::write_feather(df.out, flnm, compression = "zstd")
+      arrow::write_ipc_file(df.out, flnm, compression = "zstd")
     }
     
   }
