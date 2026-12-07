@@ -10,7 +10,7 @@
 
 Whether you are interested in dwell times to areas of interest, emotional facial expressions, kinematic analysis or interpersonal synchrony, `interactR` provides a unified pipeline that streamlines preprocessing and feature extraction.
 
-This R package is currently under active development and is being maintained by <b>Irene Sophia Plank</b>, with new features and improvements being added on an ongoing basis.
+This R package is currently under active development and is being maintained by <b>Irene Sophia Plank</b>, with new features and improvements being added on an ongoing basis. The logo was created by John Kurt Förster-Plank. 
 
 ## Input Data
 
